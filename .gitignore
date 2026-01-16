@@ -1,0 +1,47 @@
+# --- Python & Django Core ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+*.pot
+*.pyc
+
+# --- Django Local Data ---
+db.sqlite3
+db.sqlite3-journal
+local_settings.py
+
+# --- Environment Variables (RẤT QUAN TRỌNG: Không lộ mật khẩu) ---
+.env
+.env.*
+.venv
+env/
+venv/
+ENV/
+
+# --- Static & Media ---
+# Bỏ qua file static đã được collect (vì có thể sinh lại lệnh collectstatic)
+staticfiles/
+# Bỏ qua file media do user upload (ảnh, video...)
+media/*
+# Giữ lại thư mục media rỗng (để không lỗi code)
+!media/.gitkeep
+
+# --- Docker & Database Volumes ---
+# Bỏ qua thư mục chứa dữ liệu Postgres (tránh push data thật lên git)
+database/
+postgres_data/
+pgdata/
+
+# --- IDE & Editors ---
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Pytest / Coverage ---
+.coverage
+htmlcov/
+.pytest_cache/

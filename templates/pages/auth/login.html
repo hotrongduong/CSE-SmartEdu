@@ -1,0 +1,175 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block title %}Đăng Nhập - SmartEdu System{% endblock %}
+
+{% block content %}
+<style>
+    /* 1. Thiết lập nền màn hình chung */
+    body {
+        background-color: #eef2f6 !important; /* Màu xám xanh nhạt hiện đại */
+        background-image: linear-gradient(135deg, #eef2f6 0%, #e6e9f0 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* 2. Thiết kế thẻ Card đăng nhập */
+    .login-card {
+        background: #ffffff;
+        border-radius: 16px; /* Bo tròn mềm mại */
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08); /* Đổ bóng tạo chiều sâu */
+        width: 100%;
+        max-width: 420px; /* Giới hạn chiều rộng chuẩn */
+        border: none;
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* Thanh màu trang trí trên đầu */
+    .brand-header {
+        background: #0d6efd; /* Màu xanh chủ đạo */
+        padding: 30px 20px;
+        text-align: center;
+        position: relative;
+    }
+    
+    .brand-header h3 {
+        color: white;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: 1px;
+    }
+    
+    .brand-header p {
+        color: rgba(255,255,255,0.8);
+        font-size: 0.9rem;
+        margin-top: 5px;
+        margin-bottom: 0;
+    }
+
+    /* Phần thân Form */
+    .card-body-custom {
+        padding: 40px 35px;
+    }
+
+    /* Tùy chỉnh ô nhập liệu */
+    .form-control {
+        background-color: #f8f9fa;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 12px 15px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        background-color: #fff;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15); /* Hiệu ứng focus đẹp */
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #555;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Nút bấm */
+    .btn-login {
+        background: linear-gradient(45deg, #0d6efd, #0a58ca);
+        border: none;
+        padding: 12px;
+        font-weight: 600;
+        border-radius: 8px;
+        letter-spacing: 0.5px;
+        margin-top: 15px;
+        transition: transform 0.2s;
+    }
+    
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+    }
+
+    /* Link liên kết */
+    .auth-links {
+        margin-top: 25px;
+        text-align: center;
+        font-size: 0.9rem;
+    }
+    
+    .auth-links a {
+        color: #0d6efd;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    
+    .auth-links a:hover {
+        text-decoration: underline;
+    }
+
+    /* Ẩn Navbar mặc định của base.html nếu có */
+    nav.navbar { display: none !important; }
+    .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+</style>
+
+<div class="login-card">
+    <div class="brand-header">
+        <h3><i class="fa-solid fa-graduation-cap me-2"></i>CSE SmartEdu</h3>
+        <p>Cổng thông tin Đào tạo & Khảo thí</p>
+    </div>
+
+    <div class="card-body-custom">
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger d-flex align-items-center mb-3 p-2 small" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                    <div>{{ form.non_field_errors.0 }}</div>
+                </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label class="form-label">Tài khoản Sinh viên</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-muted">
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+                    {{ form.username }} 
+                    </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Mật khẩu</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-muted">
+                        <i class="fa-solid fa-lock"></i>
+                    </span>
+                    {{ form.password }}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-login w-100">
+                ĐĂNG NHẬP HỆ THỐNG
+            </button>
+
+            <div class="auth-links">
+                <p class="mb-1 text-muted small">Sinh viên chưa có tài khoản?</p>
+                <a href="{% url 'register' %}">Đăng ký mới tại đây <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div style="position: fixed; bottom: 15px; width: 100%; text-align: center; color: #999; font-size: 0.8rem;">
+    &copy; 2024 Khoa CNTT - Đại học Thủy Lợi. SmartEdu Platform.
+</div>
+
+{% endblock %}

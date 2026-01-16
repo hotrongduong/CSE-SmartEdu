@@ -1,0 +1,60 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block title %}Đăng Ký - SmartEdu{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/pages/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+    {% with hide_navbar=True %}
+    
+    <div class="auth-container">
+        <div class="auth-banner" style="background: linear-gradient(135deg, rgba(25, 135, 84, 0.9), rgba(20, 108, 67, 0.8)), url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1920&auto=format&fit=crop');">
+            <div class="auth-banner-content">
+                <h1>Khởi Đầu<br>Hành Trình.</h1>
+                <p>Tham gia cộng đồng sinh viên ưu tú và tiếp cận kho học liệu khổng lồ ngay hôm nay.</p>
+            </div>
+        </div>
+
+        <div class="auth-form-wrapper">
+            <div class="auth-form-inner">
+                <div class="mb-4">
+                    <h3 class="fw-bold text-dark mb-1">Tạo Tài Khoản 🚀</h3>
+                    <p class="text-muted">Dành riêng cho sinh viên Khoa CNTT.</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i>{{ field.errors.0 }}
+                                </div>
+                            {% endif %}
+                            {% if field.help_text %}
+                                <div class="form-text small text-muted">{{ field.help_text }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-primary btn-primary-custom w-100 text-white" style="background: linear-gradient(90deg, #198754 0%, #157347 100%);">
+                        Hoàn tất Đăng Ký
+                    </button>
+
+                    <div class="auth-footer">
+                        Đã có tài khoản? 
+                        <a href="{% url 'login' %}">Đăng nhập</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% endwith %}
+{% endblock %}

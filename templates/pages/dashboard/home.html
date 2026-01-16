@@ -1,0 +1,249 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block title %}Bảng Điều Khiển - SmartEdu{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/pages/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="container">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold text-dark mb-0">Dashboard Tổng Quan</h4>
+                <small class="text-muted">Cập nhật lần cuối: Hôm nay</small>
+            </div>
+            <div>
+                <button class="btn btn-white border shadow-sm rounded-pill px-3">
+                    <i class="fa-solid fa-bell text-primary me-2"></i>Thông báo <span class="badge bg-danger rounded-pill ms-1">3</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h6>Tổng giờ học</h6>
+                        <h3>0h</h3>
+                    </div>
+                    <div class="stat-icon bg-primary-subtle text-primary"><i class="fa-regular fa-clock"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h6>Điểm trung bình</h6>
+                        <h3>
+                            {% if submission and submission.is_completed %}
+                                {{ submission.score }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </h3>
+                    </div>
+                    <div class="stat-icon bg-success-subtle text-success"><i class="fa-solid fa-chart-line"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h6>Kỹ năng đạt được</h6>
+                        <h3>0/12</h3>
+                    </div>
+                    <div class="stat-icon bg-warning-subtle text-warning"><i class="fa-solid fa-award"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h6>Hạng hiện tại</h6>
+                        <h3>Newbie</h3>
+                    </div>
+                    <div class="stat-icon bg-info-subtle text-info"><i class="fa-solid fa-ranking-star"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                
+                <div class="welcome-banner mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">Xin chào, {{ user.full_name }}! 👋</h2>
+                            <p class="mb-4">Chào mừng bạn gia nhập hệ thống SmartEdu. Hãy hoàn thành các nhiệm vụ để mở khóa lộ trình học tập.</p>
+                            {% if not submission.is_completed %}
+                            <a href="#entry-test-section" class="btn btn-light text-primary fw-bold rounded-pill px-4 shadow-sm">
+                                <i class="fa-solid fa-play me-2"></i>Bắt đầu ngay
+                            </a>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 text-end d-none d-md-block">
+                            <i class="fa-brands fa-space-awesome text-white opacity-25" style="font-size: 8rem;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="entry-test-section" class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-bottom p-4">
+                        <h5 class="fw-bold mb-0 text-primary">
+                            <i class="fa-solid fa-list-check me-2"></i>Nhiệm vụ bắt buộc
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-start">
+                            <div class="me-4 d-none d-sm-block">
+                                {% if submission and submission.is_completed %}
+                                    <div class="bg-success-subtle text-success rounded-3 p-3 text-center" style="width: 80px;">
+                                        <i class="fa-solid fa-check-double fs-3"></i>
+                                    </div>
+                                {% else %}
+                                    <div class="bg-primary-subtle text-primary rounded-3 p-3 text-center" style="width: 80px;">
+                                        <i class="fa-solid fa-brain fs-3"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="flex-grow-1">
+                                <h5 class="fw-bold">Bài Kiểm Tra Năng Lực Đầu Vào</h5>
+                                
+                                {% if submission and submission.is_completed %}
+                                    <p class="text-muted small mb-3">
+                                        Chúc mừng! Bạn đã hoàn thành bài đánh giá. Hệ thống AI đang phân tích dữ liệu để xây dựng lộ trình phù hợp.
+                                    </p>
+                                    
+                                    <div class="row mb-3 g-2">
+                                        <div class="col-md-6">
+                                            <div class="p-2 bg-light rounded border h-100">
+                                                <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Kết quả</small>
+                                                <span class="fw-bold fs-4 text-primary">{{ submission.score }}/10</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="p-2 bg-light rounded border h-100">
+                                                <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Trạng thái</small>
+                                                <span class="fw-bold text-success"><i class="fa-solid fa-circle-check me-1"></i>Đã Nộp Bài</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="progress mb-3" style="height: 8px;">
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: 100%"></div>
+                                    </div>
+
+                                    <button class="btn btn-outline-secondary w-100 py-2 disabled" style="opacity: 0.7;">
+                                        Bạn đã hoàn thành nhiệm vụ này
+                                    </button>
+
+                                {% else %}
+                                    <p class="text-muted small mb-3">
+                                        Hệ thống cần đánh giá kiến thức hiện tại của bạn về (Python, SQL, Tư duy Logic) để đề xuất lộ trình học phù hợp nhất.
+                                    </p>
+                                    
+                                    <div class="d-flex justify-content-between small fw-bold mb-1">
+                                        <span>Tiến độ</span>
+                                        <span class="text-danger">Chưa thực hiện</span>
+                                    </div>
+                                    <div class="progress mb-3" style="height: 8px;">
+                                        <div class="progress-bar bg-danger" role="progressbar" style="width: 5%"></div>
+                                    </div>
+
+                                    <a href="{% url 'start_exam' %}" class="btn btn-primary w-100 py-2 fw-bold">
+                                        <i class="fa-solid fa-pen-to-square me-2"></i>LÀM BÀI TEST NGAY (15 Phút)
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom p-3">
+                        <h6 class="fw-bold mb-0">Khóa học đề xuất (Sắp ra mắt)</h6>
+                    </div>
+                    <div class="card-body text-center py-5 text-muted">
+                        {% if submission and submission.is_completed %}
+                            <i class="fa-solid fa-rocket fs-1 mb-3 text-primary"></i>
+                            <p>AI đang tạo lộ trình cho bạn... Vui lòng quay lại sau.</p>
+                        {% else %}
+                            <i class="fa-solid fa-lock fs-1 mb-3 opacity-25"></i>
+                            <p>Vui lòng hoàn thành bài Test đầu vào để mở khóa nội dung này.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+                
+                <div class="card border-0 shadow-sm mb-4 text-center p-4">
+                    <div class="mb-3">
+                        <div class="avatar-circle bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">
+                            {{ user.full_name|slice:":1" }}
+                        </div>
+                    </div>
+                    <h5 class="fw-bold mb-0">{{ user.full_name }}</h5>
+                    <p class="text-muted small">{{ user.student_id }}</p>
+                    <hr>
+                    <div class="d-flex justify-content-around text-center">
+                        <div>
+                            <h6 class="fw-bold mb-0">{{ completed_count|default:"0" }}</h6>
+                            <small class="text-muted">Hoàn thành</small>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0">{{ progress_count|default:"0" }}</h6>
+                            <small class="text-muted">Đang học</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom p-3">
+                        <h6 class="fw-bold mb-0">Hành Trình Của Bạn</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline-list ps-2">
+                            <div class="timeline-item active">
+                                <div>
+                                    <h6 class="fw-bold text-primary mb-1">Đăng ký tài khoản</h6>
+                                    <small class="text-muted">Hoàn tất: Hôm nay</small>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item {% if submission.is_completed %}active{% else %}pending{% endif %}">
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-1">Bài Test Đầu Vào</h6>
+                                    {% if submission.is_completed %}
+                                        <small class="text-success fw-bold"><i class="fa-solid fa-check me-1"></i>Đã xong ({{ submission.score }}đ)</small>
+                                    {% else %}
+                                        <small class="text-danger fw-bold">Đang chờ thực hiện</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="timeline-item pending">
+                                <div>
+                                    <h6 class="fw-bold text-muted mb-1">Nhận Lộ Trình AI</h6>
+                                    <small class="text-muted">Đang khóa</small>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item border-0 pb-0 pending">
+                                <div>
+                                    <h6 class="fw-bold text-muted mb-1">Bắt đầu học</h6>
+                                    <small class="text-muted">Đang khóa</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

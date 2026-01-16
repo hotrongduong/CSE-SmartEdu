@@ -1,0 +1,183 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block title %}SmartEdu - Cổng Thông Tin Đào Tạo{% endblock %}
+
+{% block content %}
+<style>
+    /* CSS RIÊNG CHO LANDING PAGE */
+    .hero-section {
+        position: relative;
+        background: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=2070&auto=format&fit=crop') no-repeat center center/cover;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding-top: 60px;
+    }
+    .hero-overlay {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(to right, rgba(10, 25, 47, 0.95), rgba(10, 25, 47, 0.7));
+    }
+    .hero-content { position: relative; z-index: 2; color: white; }
+
+    /* AUTH BOX (GLASSMORPHISM) */
+    .auth-box {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        transition: all 0.3s ease;
+    }
+
+    .form-control-glass {
+        background: rgba(255, 255, 255, 0.9);
+        border: none; height: 48px; border-radius: 10px; padding-left: 15px;
+    }
+    .form-control-glass:focus {
+        background: #fff; box-shadow: 0 0 15px rgba(13, 110, 253, 0.4);
+    }
+
+    /* Hiệu ứng ẩn hiện */
+    .d-none-custom { display: none; }
+    .fade-in { animation: fadeIn 0.5s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top py-3" style="background: rgba(10,25,47,0.95); border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-4" href="#">
+            <i class="fa-solid fa-atom me-2 text-warning"></i>SmartEdu
+        </a>
+    </div>
+</nav>
+
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+        <div class="row align-items-center">
+            
+            <div class="col-lg-7 mb-5 mb-lg-0">
+                <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold">🚀 2024 Edition</span>
+                <h1 class="display-3 fw-bold mb-4">Học Tập <span class="text-primary">Thông Minh</span></h1>
+                <p class="lead mb-5 opacity-75">
+                    Hệ thống tự động hóa lộ trình học tập, giám sát thi cử bằng AI và phân tích năng lực chuyên sâu.
+                </p>
+                <button onclick="scrollToBox()" class="btn btn-outline-light btn-lg rounded-pill px-5">Tìm hiểu thêm</button>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="auth-box fade-in" id="authBox">
+                    
+                    <div id="loginFormSection">
+                        <div class="text-center mb-4">
+                            <h3 class="fw-bold text-white">Đăng Nhập</h3>
+                            <p class="text-white-50 small">Chào mừng bạn quay trở lại</p>
+                        </div>
+
+                        <form method="post" action="{% url 'login' %}">
+                            {% csrf_token %}
+                            
+                            {% if login_form.non_field_errors %}
+                                <div class="alert alert-danger py-2 small rounded-3 mb-3">
+                                    {{ login_form.non_field_errors.0 }}
+                                </div>
+                            {% endif %}
+
+                            <div class="mb-3">
+                                <input type="text" name="username" class="form-control form-control-glass" placeholder="Mã sinh viên" required>
+                            </div>
+                            <div class="mb-4">
+                                <input type="password" name="password" class="form-control form-control-glass" placeholder="Mật khẩu" required>
+                            </div>
+
+                            <button type="submit" name="btn_login" class="btn btn-primary w-100 py-3 fw-bold rounded-3 shadow-sm">
+                                ĐĂNG NHẬP <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4">
+                            <span class="text-white-50 small">Chưa có tài khoản?</span>
+                            <a href="javascript:void(0)" onclick="toggleForms('register')" class="text-warning fw-bold text-decoration-none ms-1">Đăng ký ngay</a>
+                        </div>
+                    </div>
+
+                    <div id="registerFormSection" class="d-none-custom">
+                        <div class="text-center mb-4">
+                            <h3 class="fw-bold text-white">Tạo Tài Khoản</h3>
+                            <p class="text-white-50 small">Dành cho sinh viên Khoa CNTT</p>
+                        </div>
+
+                        <form method="post" action="{% url 'register' %}">
+                            {% csrf_token %}
+                            
+                            {% if register_form.errors %}
+                                <div class="alert alert-danger py-2 small rounded-3 mb-3">
+                                    Vui lòng kiểm tra lại thông tin nhập liệu.
+                                </div>
+                            {% endif %}
+
+                            {% for field in register_form %}
+                            <div class="mb-3">
+                                <input type="{{ field.field.widget.input_type }}" 
+                                       name="{{ field.name }}" 
+                                       class="form-control form-control-glass" 
+                                       placeholder="{{ field.label }}"
+                                       {% if field.field.required %}required{% endif %}>
+                                {% if field.errors %}
+                                    <div class="text-warning small mt-1 text-start">{{ field.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+
+                            <button type="submit" name="btn_register" class="btn btn-warning w-100 py-3 fw-bold rounded-3 shadow-sm">
+                                HOÀN TẤT ĐĂNG KÝ
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4">
+                            <span class="text-white-50 small">Đã có tài khoản?</span>
+                            <a href="javascript:void(0)" onclick="toggleForms('login')" class="text-primary fw-bold text-decoration-none ms-1">Đăng nhập</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<script>
+    function toggleForms(type) {
+        const loginForm = document.getElementById('loginFormSection');
+        const registerForm = document.getElementById('registerFormSection');
+        const box = document.getElementById('authBox');
+
+        // Hiệu ứng mờ dần
+        box.style.opacity = '0';
+        
+        setTimeout(() => {
+            if (type === 'register') {
+                loginForm.classList.add('d-none-custom');
+                registerForm.classList.remove('d-none-custom');
+            } else {
+                registerForm.classList.add('d-none-custom');
+                loginForm.classList.remove('d-none-custom');
+            }
+            box.style.opacity = '1';
+        }, 200);
+    }
+
+    // Tự động mở tab Đăng ký nếu Server báo lỗi form đăng ký
+    {% if show_register %}
+        toggleForms('register');
+    {% endif %}
+
+    function scrollToBox() {
+        document.getElementById('authBox').scrollIntoView({behavior: 'smooth'});
+    }
+</script>
+
+{% endblock %}

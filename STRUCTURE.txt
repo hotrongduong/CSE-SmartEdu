@@ -1,0 +1,85 @@
+SmartEdu_BI_System/
+│
+├── ⚙️ ROOT CONFIG FILES
+│   ├── 📄 .env                     # Biến môi trường (DB Credentials, API Keys)
+│   ├── 📄 .gitignore               # Cấu hình bỏ qua file rác của Git
+│   ├── 📄 docker-compose.yml       # [QUAN TRỌNG] Điều phối App + DB + Superset
+│   ├── 📄 Dockerfile               # File build Image cho Django App
+│   ├── 📄 entrypoint.sh            # Script khởi chạy (Migration + Start Server)
+│   ├── 📄 manage.py                # Django Command Line Interface
+│   ├── 📄 requirements.txt         # Danh sách thư viện (Django, OpenCV, Pandas...)
+│   └── 📄 README.md                # Tài liệu hướng dẫn
+│
+├── 📂 config/                      # [DJANGO CONFIGURATION]
+│   ├── 📄 __init__.py
+│   ├── 📄 settings.py              # Cấu hình chính (Installed Apps, Middleware, DB)
+│   ├── 📄 urls.py                  # Routing tổng (điều hướng về các apps con)
+│   ├── 📄 wsgi.py                  # Interface chạy Production (Gunicorn)
+│   └── 📄 asgi.py                  # Interface chạy Async (nếu cần Websocket)
+│
+├── 📂 apps/                        # [DJANGO APPS] - QUẢN LÝ GIAO DIỆN & MODELS
+│   ├── 📄 __init__.py
+│   │
+│   ├── 📂 users/                   # App quản lý tài khoản & FaceID vector
+│   │   ├── 📄 admin.py             # Trang quản trị User
+│   │   ├── 📄 apps.py              # Config App
+│   │   ├── 📄 models.py            # DB Table: CustomUser (thêm face_encoding)
+│   │   ├── 📄 views.py             # Login/Logout View
+│   │   └── 📄 urls.py
+│   │
+│   ├── 📂 proctoring/              # [MODULE 1] App Giám sát thi
+│   │   ├── 📄 models.py            # DB Table: ExamSession, ProctoringLog
+│   │   ├── 📄 views.py             # API nhận frame ảnh & trả kết quả cảnh báo
+│   │   └── 📄 urls.py
+│   │
+│   ├── 📂 learning/                # [MODULE 2] App Học tập & Thi
+│   │   ├── 📄 models.py            # DB Table: Topic, Question, TestResult, LearningPath
+│   │   ├── 📄 views.py             # Giao diện làm bài thi, xem lộ trình
+│   │   └── 📄 urls.py
+│   │
+│   └── 📂 analytics/               # [MODULE 3 & 4] App Báo cáo & AI
+│       ├── 📄 models.py            # (Thường là rỗng hoặc proxy model cho Superset)
+│       ├── 📄 views.py             # View nhúng Dashboard Superset, API Chatbot
+│       └── 📄 urls.py
+│
+├── 📂 services/                    # [BUSINESS LOGIC LAYER] - LOGIC CỐT LÕI (PYTHON PURE)
+│   ├── 📄 __init__.py
+│   │
+│   ├── 📂 vision_engine/           # Logic Xử lý ảnh (Module 1)
+│   │   ├── 📄 __init__.py
+│   │   ├── 📄 face_detector.py     # Class dùng OpenCV & face_recognition
+│   │   └── 📄 frame_processor.py   # Các hàm tiện ích xử lý ảnh (resize, convert)
+│   │
+│   ├── 📂 adaptive_engine/         # Logic Phân tích thích ứng (Module 2)
+│   │   ├── 📄 __init__.py
+│   │   ├── 📄 ranking_algo.py      # Thuật toán tìm 2 điểm yếu nhất (Pandas)
+│   │   └── 📄 path_generator.py    # Logic ghép tài liệu vào lộ trình cá nhân
+│   │
+│   ├── 📂 ai_engine/               # Logic Trợ lý ảo (Module 3)
+│   │   ├── 📄 __init__.py
+│   │   ├── 📄 dify_client.py       # Wrapper gọi API sang Dify
+│   │   └── 📄 email_service.py     # Logic gửi email nhắc nhở học tập
+│   │
+│   └── 📂 data_engine/             # Logic Dữ liệu (Module 4)
+│       ├── 📄 __init__.py
+│       └── 📄 etl_jobs.py          # Script làm sạch dữ liệu định kỳ cho Superset
+│
+├── 📂 templates/                   # [FRONTEND HTML]
+│   ├── 📄 base.html                # Layout chung (Header, Footer, Sidebar)
+│   ├── 📂 users/                   # Login screen
+│   ├── 📂 proctoring/              # Màn hình Camera giám sát
+│   ├── 📂 learning/                # Màn hình làm bài thi, danh sách video
+│   └── 📂 analytics/               # Màn hình Dashboard
+│
+├── 📂 static/                      # [STATIC ASSETS]
+│   ├── 📂 css/                     # Styles
+│   ├── 📂 js/                      # Scripts (Xử lý Camera ở phía Client)
+│   └── 📂 images/                  # Logo, icons
+│
+├── 📂 media/                       # [USER UPLOADS] - Dữ liệu động
+│   ├── 📂 evidence/                # Ảnh bằng chứng vi phạm (Module 1)
+│   └── 📂 materials/               # Tài liệu học tập (PDF/Video)
+│
+└── 📂 database/                    # [DB SCRIPTS]
+    ├── 📄 init.sql                 # Script SQL khởi tạo ban đầu (nếu cần)
+    └── 📄 seed_data.json           # Dữ liệu mẫu (Fixtures) cho Django

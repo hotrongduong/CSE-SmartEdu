@@ -1,0 +1,107 @@
+/* DASHBOARD LAYOUT */
+.dashboard-container {
+    padding-top: 20px;
+    padding-bottom: 50px;
+}
+
+/* STAT CARDS (Thẻ thống kê trên cùng) */
+.stat-card {
+    background: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-icon {
+    width: 50px; height: 50px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+}
+
+.stat-info h6 { color: #8898aa; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 5px; }
+.stat-info h3 { color: #32325d; font-weight: 700; margin-bottom: 0; }
+
+/* WELCOME BANNER (Banner chào mừng) */
+.welcome-banner {
+    background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%);
+    border-radius: 15px;
+    padding: 30px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.welcome-banner h2 { font-weight: 700; }
+.welcome-banner p { opacity: 0.9; max-width: 600px; }
+
+/* ACTION CARD (Thẻ Bài thi đầu vào - Quan trọng nhất) */
+.action-card {
+    background: #fff;
+    border: 1px solid #e0e6ed;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s;
+}
+
+.action-card:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.08); border-color: #0d6efd; }
+
+.action-card-header {
+    background: #f8f9fa;
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+    font-weight: 600;
+    color: #333;
+}
+
+.action-card-body { padding: 25px; }
+
+/* TIMELINE (Lộ trình học - Giả lập) */
+.timeline-item {
+    display: flex;
+    padding-bottom: 20px;
+    border-left: 2px solid #e9ecef;
+    padding-left: 20px;
+    margin-left: 10px;
+    position: relative;
+}
+
+.timeline-item::before {
+    content: '';
+    width: 12px; height: 12px;
+    background: #fff;
+    border: 3px solid #0d6efd;
+    border-radius: 50%;
+    position: absolute;
+    left: -7px;
+    top: 0;
+}
+
+.timeline-item.active::before { background: #0d6efd; border-color: #0d6efd; }
+.timeline-item.pending::before { border-color: #adb5bd; }
+
+/* BIỂU ĐỒ TRÒN (CSS Only - không cần JS nặng) */
+.circle-chart {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: conic-gradient(#0d6efd 0% 75%, #e9ecef 75% 100%);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto;
+}
+.circle-chart-inner {
+    width: 80px; height: 80px;
+    background: white; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #333;
+}
