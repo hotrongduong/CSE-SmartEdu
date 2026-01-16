@@ -60,87 +60,88 @@ def submit_exam(request):
         submission_id = request.POST.get('submission_id')
         submission = ExamSubmission.objects.get(id=submission_id)
         
-        score = 0
+        # 1. Khởi tạo bộ đếm điểm cho từng phần
+        # Cấu trúc: {'GEN': [số câu đúng, tổng số câu], ...}
+        stats = {
+            'GEN': {'correct': 0, 'total': 0},
+            'NET': {'correct': 0, 'total': 0},
+            'DB': {'correct': 0, 'total': 0},
+            'CODE': {'correct': 0, 'total': 0}
+        }
+        
+        total_correct = 0
         total_questions = 0
         
-        # --- CHẤM PHẦN TRẮC NGHIỆM (MCQ) ---
+        # 2. HÀM CON: Cập nhật điểm vào stats
+        def update_stats(field, is_correct):
+            nonlocal total_correct, total_questions
+            stats[field]['total'] += 1
+            total_questions += 1
+            if is_correct:
+                stats[field]['correct'] += 1
+                total_correct += 1
+
+        # --- CHẤM TRẮC NGHIỆM (MCQ) ---
         mcq_questions = Question.objects.filter(q_type='MCQ')
         for q in mcq_questions:
-            # Kiểm tra xem câu hỏi này có nằm trong đề thi của user không (Logic đơn giản hóa)
-            # Trong thực tế cần lưu danh sách câu hỏi vào bảng ExamSubmission
             user_ans = request.POST.get(f'q_{q.id}')
-            if user_ans: # Chỉ chấm nếu có nằm trong form gửi lên
-                total_questions += 1
-                if user_ans == q.correct_option:
-                    score += 1
+            if user_ans: # Nếu user có trả lời
+                is_correct = (user_ans == q.correct_option)
+                update_stats(q.field, is_correct)
 
-        # --- CHẤM PHẦN CODE (AUTO-GRADER) ---
+        # --- CHẤM CODE (AUTO-GRADER) ---
         code_questions = Question.objects.filter(q_type='CODE')
         for q in code_questions:
             user_code = request.POST.get(f'q_{q.id}')
-            
-            # Chỉ chấm nếu user có nộp code cho câu này
             if user_code:
-                total_questions += 1
-                test_cases = q.get_test_cases()
                 passed_all = True
+                test_cases = q.get_test_cases()
                 
                 try:
-                    # 1. Tạo môi trường Sandbox (Hạn chế quyền truy cập hệ thống)
                     local_scope = {}
-                    
-                    # 2. Import thư viện cho phép (nếu đề bài yêu cầu)
                     if q.allowed_libs:
                         for lib in q.allowed_libs.split(','):
                             exec(f"import {lib.strip()}", {}, local_scope)
                     
-                    # 3. Thực thi code định nghĩa hàm của User
-                    # Lưu ý: exec() nguy hiểm, trong Production cần chạy trong Docker Container riêng biệt
                     exec(user_code, {}, local_scope)
-                    
-                    # 4. Tìm hàm user vừa viết (Lấy object function cuối cùng trong scope)
                     func_name = [k for k, v in local_scope.items() if callable(v)][-1]
                     user_func = local_scope[func_name]
 
-                    # 5. Chạy Loop kiểm thử từng Test Case
                     for case in test_cases:
-                        # Parse Input: "5, 10" -> (5, 10)
                         input_str = case['input']
-                        if ',' in input_str:
-                             # Xử lý input nhiều tham số
-                            args = ast.literal_eval(f"({input_str})")
-                        else:
-                            # Xử lý input 1 tham số
-                            args = (ast.literal_eval(input_str),)
+                        if ',' in input_str: args = ast.literal_eval(f"({input_str})")
+                        else: args = (ast.literal_eval(input_str),)
 
-                        # Gọi hàm
                         result = user_func(*args)
-                        
-                        # So sánh Output (Chuyển về string để so sánh tương đối)
                         expected = str(case['output']).strip().replace("'", '"')
                         actual = str(result).strip().replace("'", '"')
                         
-                        # Debug log (xem trong terminal docker)
-                        print(f"Câu {q.id} | In: {args} | Out: {actual} | Exp: {expected}")
-
                         if actual != expected:
                             passed_all = False
-                            break # Sai 1 case là toạch luôn câu này
-                            
-                except Exception as e:
-                    print(f"Runtime Error câu {q.id}: {traceback.format_exc()}")
+                            break
+                except Exception:
                     passed_all = False
 
-                if passed_all:
-                    score += 1
+                update_stats(q.field, passed_all)
 
-        # Tính điểm hệ số 10
+        # 3. TÍNH ĐIỂM QUY ĐỔI (HỆ 10) CHO TỪNG PHẦN
+        def calc_score(field_key):
+            data = stats[field_key]
+            if data['total'] == 0: return 0.0
+            return round((data['correct'] / data['total']) * 10, 2)
+
+        submission.score_gen = calc_score('GEN')
+        submission.score_net = calc_score('NET')
+        submission.score_db = calc_score('DB')
+        submission.score_code = calc_score('CODE')
+
+        # Tính điểm tổng (Trung bình cộng các kỹ năng hoặc chia tổng câu)
+        # Cách 1: Chia tổng câu (như cũ)
         if total_questions > 0:
-            final_score = round((score / total_questions) * 10, 2)
+            submission.score = round((total_correct / total_questions) * 10, 2)
         else:
-            final_score = 0
-            
-        submission.score = final_score
+            submission.score = 0
+
         submission.is_completed = True
         submission.save()
         

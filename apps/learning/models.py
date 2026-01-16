@@ -45,8 +45,13 @@ class Question(models.Model):
 class ExamSubmission(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     start_time = models.DateTimeField(auto_now_add=True)
-    score = models.FloatField(default=0.0)
+    score = models.FloatField(default=0.0)      # Điểm tổng (hệ 10)
     is_completed = models.BooleanField(default=False)
+    
+    score_gen = models.FloatField(default=0.0) 
+    score_net = models.FloatField(default=0.0)  
+    score_db = models.FloatField(default=0.0)  
+    score_code = models.FloatField(default=0.0) 
 
 class ProctoringLog(models.Model):
     submission = models.ForeignKey(ExamSubmission, on_delete=models.CASCADE)

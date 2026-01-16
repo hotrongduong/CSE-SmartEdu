@@ -113,13 +113,13 @@
                                 
                                 {% if submission and submission.is_completed %}
                                     <p class="text-muted small mb-3">
-                                        Chúc mừng! Bạn đã hoàn thành bài đánh giá. Hệ thống AI đang phân tích dữ liệu để xây dựng lộ trình phù hợp.
+                                        Chúc mừng! Bạn đã hoàn thành bài đánh giá. Dưới đây là phân tích chi tiết năng lực của bạn:
                                     </p>
                                     
                                     <div class="row mb-3 g-2">
                                         <div class="col-md-6">
                                             <div class="p-2 bg-light rounded border h-100">
-                                                <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Kết quả</small>
+                                                <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Kết quả chung</small>
                                                 <span class="fw-bold fs-4 text-primary">{{ submission.score }}/10</span>
                                             </div>
                                         </div>
@@ -131,11 +131,51 @@
                                         </div>
                                     </div>
 
-                                    <div class="progress mb-3" style="height: 8px;">
-                                        <div class="progress-bar bg-success" role="progressbar" style="width: 100%"></div>
+                                    <div class="bg-white p-3 rounded border mb-3" style="border-style: dashed !important; border-color: #dee2e6;">
+                                        <h6 class="fw-bold text-dark mb-3 small text-uppercase ls-1"><i class="fa-solid fa-chart-pie me-2"></i>Biểu đồ năng lực</h6>
+                                        
+                                        <div class="mb-2">
+                                            <div class="d-flex justify-content-between small mb-1">
+                                                <span class="fw-bold text-dark">Lập trình & Thuật toán</span>
+                                                <span class="fw-bold">{{ submission.score_code }}</span>
+                                            </div>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar bg-primary" role="progressbar" style="width: {{ submission.score_code }}0%"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <div class="d-flex justify-content-between small mb-1">
+                                                <span class="fw-bold text-dark">Cơ sở dữ liệu</span>
+                                                <span class="fw-bold">{{ submission.score_db }}</span>
+                                            </div>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar bg-warning" role="progressbar" style="width: {{ submission.score_db }}0%"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <div class="d-flex justify-content-between small mb-1">
+                                                <span class="fw-bold text-dark">Mạng máy tính</span>
+                                                <span class="fw-bold">{{ submission.score_net }}</span>
+                                            </div>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar bg-info" role="progressbar" style="width: {{ submission.score_net }}0%"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-0">
+                                            <div class="d-flex justify-content-between small mb-1">
+                                                <span class="fw-bold text-dark">Kiến thức chung</span>
+                                                <span class="fw-bold">{{ submission.score_gen }}</span>
+                                            </div>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar bg-secondary" role="progressbar" style="width: {{ submission.score_gen }}0%"></div>
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    <button class="btn btn-outline-secondary w-100 py-2 disabled" style="opacity: 0.7;">
+                                    <button class="btn btn-outline-secondary w-100 py-2 disabled" style="opacity: 0.8;">
                                         Bạn đã hoàn thành nhiệm vụ này
                                     </button>
 
